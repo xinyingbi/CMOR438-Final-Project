@@ -9,7 +9,7 @@ from numpy.typing import ArrayLike, NDArray
 from sklearn.base import BaseEstimator, RegressorMixin
 
 
-class RegressionTree(max_depth: int, min_sample_leaf: int):
+class RegressionTree(RegressorMixin, BaseEstimator):
     """Fit a regression tree using recursive binary splitting.
 
     Parameters
@@ -45,12 +45,36 @@ class RegressionTree(max_depth: int, min_sample_leaf: int):
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
         """Predict the continuous response for each input row."""
 
-    def _sum_squared_error(self, features: NDArray[np.float64], targets: NDArray[np.float64]) -> float:
+    def _sum_squared_error(self, targets) -> float:
         """Compute the sum of squared errors for the given features and targets."""
+        return np.sum((targets - np.mean(targets)) ** 2)
 
     def _best_split(self, features: NDArray[np.float64], targets: NDArray[np.float64]) -> tuple[int, float]:
-        """Find the best feature and threshold to split the data."""
-    
+        """Find the lowest sum squared error for each feature and threshold, and return the best split."""
+        #for each possible split, compute the sum squared error for the left and right child nodes
+        #find the best candidate split
+        # choose the best feature
+        best_error = self._sum_squared_error(targets)
+        best_feature = None
+        for feature_index in range(features.shape[1]):
+            values = features[:, feature_index]
+            unique_values = np.unique(values)
+            thresholds = (unique_values[:-1] + unique_values[1:])/2
+            for threshold in thresholds:
+                mask = values <= threshold
+                left_count = mask.sum()
+                right_count = len(targets) - left_count
+                if left_count < self.min_sample_leaf or right_count < self.min_sample_leaf:
+                    continue
+                left_targets = targets[mask] #tells left_targets only keep True
+                right_targets = targets[~mask]
+                sum_error = self._sum_squared_error(left_targets) + self._sum_squared_error(right_targets)
+                if sum_error < best_error:
+                    best_error = sum_error
+                    best_feature = (feature_index, threshold)
+        return best_feature
+
+
     def _build_tree(self, features: NDArray[np.float64], targets: NDArray[np.float64], depth: int) -> dict:
         """Recursively build the regression tree."""
 
