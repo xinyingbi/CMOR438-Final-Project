@@ -1,3 +1,7 @@
+# Influenza Prevention and Impact in the United States
+
+We use public health data to explore patterns in influenza vaccination and its impact across the United States.
+
 # Data Science and Machine Learning Project Template
 
 This is the starting repository for final projects in Rice University
