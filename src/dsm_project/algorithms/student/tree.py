@@ -57,7 +57,17 @@ class RegressionTree(RegressorMixin, BaseEstimator):
 
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
         """Predict the continuous response for each input row."""
-
+        if not hasattr(self, "tree_"):
+            raise RuntimeError("fit has to be called first")
+        features = np.asarray(features, dtype=float)
+        if features.ndim !=2 or features.shape[1] != self.n_features_in_:
+            raise ValueError("features have the wrong shape for this fitted model")
+        if not np.isfinite(features).all():
+            raise ValueError("features must be finite")
+        predictions = []
+        for row in features:
+            predictions.append(self._predict_row(row, self.tree_))
+        return np.array(predictions)
 
     def _sum_squared_error(self, targets) -> float:
         """Compute the sum of squared errors for the given features and targets."""
