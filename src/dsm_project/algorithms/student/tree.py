@@ -17,7 +17,7 @@ class RegressionTree(RegressorMixin, BaseEstimator):
     max_depth
         Positive integer specifying the maximum depth of the tree.
     min_sample_leaf
-        Positive integer specifying the minimum number of samples required to be at a leaf node.
+        Positive integer specifying the minimum number of samples.
 
     Notes
     -----
@@ -30,21 +30,21 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         self,
         *,
         max_depth: int = 3,
-        min_sample_leaf: int = 1,
+        min_samples_leaf: int = 1,
     ) -> None:
         if max_depth < 1:
             raise ValueError("max_depth must be at least 1")
-        if min_sample_leaf < 1:
-            raise ValueError("min_sample_leaf must be at least 1")
+        if min_samples_leaf < 1:
+            raise ValueError("min_samples_leaf must be at least 1")
         self.max_depth = max_depth
-        self.min_sample_leaf = min_sample_leaf
+        self.min_samples_leaf = min_samples_leaf
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
         """Fit the affine model and retain a reproducible objective trace."""
         features = np.asarray(features, dtype=float)
         targets = np.asarray(targets, dtype=float)
 
-        if features.ndim !=2 or features.shape[0] == 0 or features.shape[1] ==0:
+        if features.ndim != 2 or features.shape[0] == 0 or features.shape[1] == 0:
             raise ValueError("features must be a nonempty two-dimensional array")
         if targets.shape != (features.shape[0],):
             raise ValueError("targets must contain one value per observation")
@@ -60,7 +60,7 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         if not hasattr(self, "tree_"):
             raise RuntimeError("fit has to be called first")
         features = np.asarray(features, dtype=float)
-        if features.ndim !=2 or features.shape[1] != self.n_features_in_:
+        if features.ndim != 2 or features.shape[1] != self.n_features_in_:
             raise ValueError("features have the wrong shape for this fitted model")
         if not np.isfinite(features).all():
             raise ValueError("features must be finite")
@@ -73,35 +73,40 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         """Compute the sum of squared errors for the given features and targets."""
         return np.sum((targets - np.mean(targets)) ** 2)
 
-    def _best_split(self, features: NDArray[np.float64], targets: NDArray[np.float64]) -> tuple[int, float]:
-        """Find the lowest sum squared error for each feature and threshold, and return the best split."""
-        #for each possible split, compute the sum squared error for the left and right child nodes
-        #find the best candidate split
-        # choose the best feature
+    def _best_split(
+        self, features: NDArray[np.float64], targets: NDArray[np.float64]
+    ) -> tuple[int, float]:
+        """Return the best (feature, threshold), or None."""
         best_error = self._sum_squared_error(targets)
         best_split = None
         for feature_index in range(features.shape[1]):
             values = features[:, feature_index]
             unique_values = np.unique(values)
-            thresholds = (unique_values[:-1] + unique_values[1:])/2
+            thresholds = (unique_values[:-1] + unique_values[1:]) / 2
             for threshold in thresholds:
                 mask = values <= threshold
                 left_count = mask.sum()
                 right_count = len(targets) - left_count
-                if left_count < self.min_sample_leaf or right_count < self.min_sample_leaf:
+                if (
+                    left_count < self.min_samples_leaf
+                    or right_count < self.min_samples_leaf
+                ):
                     continue
-                left_targets = targets[mask] #tells left_targets only keep True
+                left_targets = targets[mask]  # tells left_targets only keep True
                 right_targets = targets[~mask]
-                sum_error = self._sum_squared_error(left_targets) + self._sum_squared_error(right_targets)
+                sum_error = self._sum_squared_error(
+                    left_targets
+                ) + self._sum_squared_error(right_targets)
                 if sum_error < best_error:
                     best_error = sum_error
                     best_split = (feature_index, threshold)
         return best_split
 
-
-    def _build_tree(self, features: NDArray[np.float64], targets: NDArray[np.float64], depth: int) -> dict:
+    def _build_tree(
+        self, features: NDArray[np.float64], targets: NDArray[np.float64], depth: int
+    ) -> dict:
         """Recursively build the regression tree."""
-        # make a node -> prediction = avg of all targets. 
+        # make a node -> prediction = avg of all targets.
         # if the maximum depth reached, all the targets have the same values return node
         # find best split
         # if there is no best feature (no split), return the node
@@ -119,21 +124,20 @@ class RegressionTree(RegressorMixin, BaseEstimator):
             return node
         feature_index, threshold = best_split
         node["feature"], node["threshold"] = feature_index, threshold
-        mask = features[:, feature_index] <= threshold #returns rows for left
-        node["left"] = self._build_tree(features[mask], targets[mask], depth+1)
-        node["right"] = self._build_tree(features[~mask], targets[~mask], depth+1)
+        mask = features[:, feature_index] <= threshold  # returns rows for left
+        node["left"] = self._build_tree(features[mask], targets[mask], depth + 1)
+        node["right"] = self._build_tree(features[~mask], targets[~mask], depth + 1)
         return node
-    
 
     def _predict_row(self, row: NDArray[np.float64], node: dict) -> float:
         """Predict the response for a single input row using the regression tree."""
-        #if node is split (aka has features, targets, etc) -> 
-            #get row value at the feature and check threshold.
-            #if it meets, predict row on node.left
-            # otherwise on node.right
+        # if node is split (aka has features, targets, etc) ->
+        # get row value at the feature and check threshold.
+        # if it meets, predict row on node.left
+        # otherwise on node.right
         # if not split (leaf) ->
-            # return prediction.  
-    
+        # return prediction.
+
         if "feature" not in node:
             return node["prediction"]
         if row[node["feature"]] <= node["threshold"]:
