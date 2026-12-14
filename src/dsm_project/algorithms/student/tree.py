@@ -7,7 +7,7 @@ from typing import Self
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.base import BaseEstimator, RegressorMixin
-
+from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 
 class RegressionTree(RegressorMixin, BaseEstimator):
     """Fit a regression tree using recursive binary splitting.
@@ -40,7 +40,25 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         self.min_samples_leaf = min_samples_leaf
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
-        """Fit the affine model and retain a reproducible objective trace."""
+        """Build the regression tree from training data.
+
+        Parameters
+        ----------
+        features
+            Array of shape (rows, columns) holding the inputs.
+        targets
+            Array with one value per row.
+
+        Returns
+        -------
+        Self
+            The fitted tree.
+
+        Raises
+        ------
+        ValueError
+            If the inputs have the wrong shape or non-finite values.
+        """
         features = np.asarray(features, dtype=float)
         targets = np.asarray(targets, dtype=float)
 
@@ -130,16 +148,49 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         return node
 
     def _predict_row(self, row: NDArray[np.float64], node: dict) -> float:
-        """Predict the response for a single input row using the regression tree."""
-        # if node is split (aka has features, targets, etc) ->
-        # get row value at the feature and check threshold.
-        # if it meets, predict row on node.left
-        # otherwise on node.right
-        # if not split (leaf) ->
-        # return prediction.
+        """Predict a value for each row.
+
+        Parameters
+        ----------
+        features
+            Array with the same columns used in fit.
+
+        Returns
+        -------
+        numpy.ndarray
+            One prediction per row.
+
+        Raises
+        ------
+        RuntimeError
+            If fit has not been called.
+        ValueError
+            If features has the wrong shape or non-finite values.
+        """
 
         if "feature" not in node:
             return node["prediction"]
         if row[node["feature"]] <= node["threshold"]:
             return self._predict_row(row, node["left"])
         return self._predict_row(row, node["right"])
+
+
+class ClassificationTree(ClassifierMixin, BaseEstimator):
+    def __init__(
+            self,
+            *,
+            max_depth: int = 3,
+            min_samples_leaf: int = 1,
+        ) -> None:
+            if max_depth < 1:
+                raise ValueError("max_depth must be at least 1")
+            if min_samples_leaf < 1:
+                raise ValueError("min_samples_leaf must be at least 1")
+            self.max_depth = max_depth
+            self.min_samples_leaf = min_samples_leaf
+
+    def _gini(self, targets):
+        _, counts = np.unique(targets, return_counts=True)
+        proportions = counts/counts.sum()
+        return 1.0 - np.sum(proportions**2)
+        
