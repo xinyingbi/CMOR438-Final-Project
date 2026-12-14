@@ -6,9 +6,7 @@ from typing import Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
-
 
 class RegressionTree(RegressorMixin, BaseEstimator):
     """Fit a regression tree using recursive binary splitting.

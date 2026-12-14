@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
-from dsm_project.algorithms.student.tree import RegressionTree, ClassificationTree
+from dsm_project.algorithms.student.tree import ClassificationTree, RegressionTree
 
 EstimatorFactory = Callable[..., Any]
 

@@ -3,9 +3,7 @@
 import numpy as np
 import pytest
 
-from dsm_project.algorithms.student.tree import RegressionTree
-from dsm_project.algorithms.student.tree import ClassificationTree
-
+from dsm_project.algorithms.student.tree import ClassificationTree, RegressionTree
 
 FEATURES = np.array([[1], [2], [3], [4]])
 TARGETS = np.array([0, 0, 10, 10])
