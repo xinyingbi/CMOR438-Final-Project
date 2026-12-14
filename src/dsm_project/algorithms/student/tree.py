@@ -55,7 +55,7 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         #find the best candidate split
         # choose the best feature
         best_error = self._sum_squared_error(targets)
-        best_feature = None
+        best_split = None
         for feature_index in range(features.shape[1]):
             values = features[:, feature_index]
             unique_values = np.unique(values)
@@ -71,12 +71,40 @@ class RegressionTree(RegressorMixin, BaseEstimator):
                 sum_error = self._sum_squared_error(left_targets) + self._sum_squared_error(right_targets)
                 if sum_error < best_error:
                     best_error = sum_error
-                    best_feature = (feature_index, threshold)
-        return best_feature
+                    best_split = (feature_index, threshold)
+        return best_split
 
 
     def _build_tree(self, features: NDArray[np.float64], targets: NDArray[np.float64], depth: int) -> dict:
         """Recursively build the regression tree."""
+        # make a node -> prediction = avg of all targets. 
+        # if the maximum depth reached, all the targets have the same values return node
+        # find best split
+        # if there is no best feature (no split), return the node
+        # get the best split add to the dictionary.
+        # mask: values less than or eq threshold goes to node.left
+        # otherwise node.right
+        # node["left"] = build tree, depth + 1
+        # node["right"] = same thing
+
+        node = {"prediction": np.average(targets)}
+        if depth >= self.max_depth or np.all(targets == targets[0]):
+            return node
+        best_split = self._best_split(features, targets)
+        if best_split is None:
+            return node
+        feature_index, threshold = best_split
+        node["feature"], node["threshold"] = feature_index, threshold
+        mask = features[:, feature_index] <= threshold #returns rows for left
+        node["left"] = self._build_tree(features[mask], targets[mask], depth+1)
+        node["right"] = self._build_tree(features[~mask], targets[~mask], depth+1)
+        return node
+    
+        
+
+
+        
+    
 
     def _predict_row(self, row: NDArray[np.float64], node: dict) -> float:
         """Predict the response for a single input row using the regression tree."""
