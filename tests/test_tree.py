@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 
 from dsm_project.algorithms.student.tree import RegressionTree
+from dsm_project.algorithms.student.tree import ClassificationTree
+
 
 FEATURES = np.array([[1], [2], [3], [4]])
 TARGETS = np.array([0, 0, 10, 10])
@@ -35,3 +37,10 @@ def test_ignores_useless_feature():
 
     assert model.n_features_in_ == 2
     assert model.tree_["feature"] == 0
+
+def test_classification_tree_hand_checked_example():
+    labels = np.array(["a", "a", "b", "b"])
+    model = ClassificationTree().fit(FEATURES, labels)
+
+    np.testing.assert_array_equal(model.predict(FEATURES), labels)
+    assert model.tree_["threshold"] == 2.5
