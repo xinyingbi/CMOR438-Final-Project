@@ -41,9 +41,23 @@ class RegressionTree(RegressorMixin, BaseEstimator):
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
         """Fit the affine model and retain a reproducible objective trace."""
+        features = np.asarray(features, dtype=float)
+        targets = np.asarray(targets, dtype=float)
+
+        if features.ndim !=2 or features.shape[0] == 0 or features.shape[1] ==0:
+            raise ValueError("features must be a nonempty two-dimensional array")
+        if targets.shape != (features.shape[0],):
+            raise ValueError("targets must contain one value per observation")
+        if not np.isfinite(features).all() or not np.isfinite(targets).all():
+            raise ValueError("features and targets must be finite")
+
+        self.n_features_in_ = features.shape[1]
+        self.tree_ = self._build_tree(features, targets, 0)
+        return self
 
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
         """Predict the continuous response for each input row."""
+
 
     def _sum_squared_error(self, targets) -> float:
         """Compute the sum of squared errors for the given features and targets."""
@@ -100,12 +114,18 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         node["right"] = self._build_tree(features[~mask], targets[~mask], depth+1)
         return node
     
-        
-
-
-        
-    
 
     def _predict_row(self, row: NDArray[np.float64], node: dict) -> float:
         """Predict the response for a single input row using the regression tree."""
+        #if node is split (aka has features, targets, etc) -> 
+            #get row value at the feature and check threshold.
+            #if it meets, predict row on node.left
+            # otherwise on node.right
+        # if not split (leaf) ->
+            # return prediction.  
     
+        if "feature" not in node:
+            return node["prediction"]
+        if row[node["feature"]] <= node["threshold"]:
+            return self._predict_row(row, node["left"])
+        return self._predict_row(row, node["right"])
