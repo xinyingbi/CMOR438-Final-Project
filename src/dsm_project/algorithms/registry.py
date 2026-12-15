@@ -6,6 +6,15 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.logistic import LogisticClassifier
+from dsm_project.algorithms.student.neighbors import (
+    NearestNeighborsClassifier,
+    NearestNeighborsRegressor,
+)
+from dsm_project.algorithms.student.neural_network import (
+    NeuralNetworkClassifier,
+    NeuralNetworkRegressor,
+)
 from dsm_project.algorithms.student.tree import ClassificationTree, RegressionTree
 
 EstimatorFactory = Callable[..., Any]
@@ -17,7 +26,11 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "regression_tree": RegressionTree,
     "classification_tree": ClassificationTree,
-
+    "logistic_classifier": LogisticClassifier,
+    "knn_classifier": NearestNeighborsClassifier,
+    "knn_regressor": NearestNeighborsRegressor,
+    "neural_network_classifier": NeuralNetworkClassifier,
+    "neural_network_regressor": NeuralNetworkRegressor,
 }
 
 
