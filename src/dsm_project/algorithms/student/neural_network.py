@@ -75,7 +75,7 @@ class _BaseNetwork(BaseEstimator):
         gain = 2.0 if self.activation == "relu" else 1.0
         self.weights_: list[NDArray[np.float64]] = []
         self.biases_: list[NDArray[np.float64]] = []
-        for fan_in, fan_out in zip(sizes[:-1], sizes[1:]):
+        for fan_in, fan_out in zip(sizes[:-1], sizes[1:], strict=True):
             scale = np.sqrt(gain / fan_in)
             self.weights_.append(rng.normal(0.0, scale, size=(fan_in, fan_out)))
             self.biases_.append(np.zeros(fan_out))
@@ -92,7 +92,8 @@ class _BaseNetwork(BaseEstimator):
         pre_activations = []
         current = features
         last = len(self.weights_) - 1
-        for index, (weight, bias) in enumerate(zip(self.weights_, self.biases_)):
+        layers = zip(self.weights_, self.biases_, strict=True)
+        for index, (weight, bias) in enumerate(layers):
             scores = current @ weight + bias
             pre_activations.append(scores)
             current = (
