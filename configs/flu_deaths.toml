@@ -1,0 +1,35 @@
+[project]
+name = "U.S. influenza mortality surveillance"
+intended_user = "A public-health analyst tracking weekly influenza deaths"
+
+[dataset]
+adapter = "csv"
+name = "CDC provisional weekly death counts, United States (tidy)"
+source = "CDC NCHS Provisional Death Counts for Influenza, Pneumonia, and COVID-19, data.cdc.gov (see docs/DATASET_CARD.md)"
+license = "Public CDC data; confirm terms on the data.cdc.gov dataset page"
+path = "data/processed/flu_deaths_tidy.csv"
+observation_unit = "one age group in one week in the United States"
+identifier = "observation_id"
+feature_columns = [
+  "x_week_sin",
+  "x_week_cos",
+  "x_covid_deaths",
+  "x_pneumonia_deaths",
+  "x_age_0_17_years",
+  "x_age_18_64_years",
+  "x_age_65_years_and_over",
+]
+
+[tasks.regression]
+name = "estimate weekly influenza deaths"
+target = "influenza_deaths"
+metric = "root_mean_squared_error"
+
+[tasks.classification]
+name = "flag a week with at least 100 national influenza deaths"
+target = "high_burden_week"
+metric = "balanced_accuracy"
+
+[split]
+random_state = 438
+test_fraction = 0.25
