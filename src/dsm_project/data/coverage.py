@@ -5,7 +5,11 @@ from pathlib import Path
 import pandas as pd
 
 GROUP_COLUMNS = ["Season/Survey Year", "Geography", "Dimension Type", "Dimension"]
-
+RENAMED_GROUPS = {
+    "Greater 65": ">=65 Years",
+    "Greater than 18 Years flu": ">=18 Years",
+    "Greater than 6 Months flu": ">=6 Months",
+}
 
 def load_coverage(path: str | Path) -> pd.DataFrame:
     """Build one row per season, state and population group.
@@ -41,6 +45,7 @@ def load_coverage(path: str | Path) -> pd.DataFrame:
         & (data["Geography Type"] == "States/Local Areas")
         & data["Month"].isin([10, 5])
     ].copy()
+    data["Dimension"] = data["Dimension"].replace(RENAMED_GROUPS)
     data["coverage"] = pd.to_numeric(data["Estimate (%)"], errors="coerce")
 
     table = data.pivot_table(

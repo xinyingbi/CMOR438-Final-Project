@@ -71,3 +71,20 @@ def test_missing_column_raises(tmp_path):
 
     with pytest.raises(ValueError):
         load_coverage(path)
+
+def test_renamed_group_matches_the_old_label(tmp_path):
+    rows = [
+        _row(10, "30.0", season="2022-23"),
+        _row(5, "45.0", season="2022-23"),
+        _row(10, "32.0", season="2023-24"),
+        _row(5, "46.0", season="2023-24"),
+    ]
+    frame = pd.DataFrame(rows, columns=COLUMNS)
+    frame.loc[frame["Season/Survey Year"] == "2023-24", "Dimension"] = "Greater 65"
+    frame.loc[frame["Season/Survey Year"] == "2022-23", "Dimension"] = ">=65 Years"
+    path = tmp_path / "coverage.csv"
+    frame.to_csv(path, index=False)
+
+    table = load_coverage(path)
+
+    assert list(table["dimension"].unique()) == [">=65 Years"]
