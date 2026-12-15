@@ -132,7 +132,7 @@ class KMeans:
             indices = rng.choice(len(unique), size=self.n_clusters, replace=False)
             centers = unique[indices].copy()
 
-            for iteration in range(1, self.max_iter + 1):
+            for _iteration in range(1, self.max_iter + 1):
                 distances = _squared_distances(X, centers)
                 labels = distances.argmin(axis=1)
                 nearest = distances[np.arange(len(X)), labels]
@@ -172,7 +172,7 @@ class KMeans:
                 best_inertia = inertia
                 best_centers = centers.copy()
                 best_labels = labels.copy()
-                best_iteration = iteration
+                best_iteration = _iteration
 
         if not np.isfinite(best_inertia):
             raise ValueError("Distances overflowed; rescale X before fitting.")
