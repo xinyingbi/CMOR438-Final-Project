@@ -58,6 +58,8 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
     assert registered_student_algorithms() == (
         "batch_linear_regression",
         "classification_tree",
+        "gradient_boosting_classifier",
+        "gradient_boosting_regressor",
         "knn_classifier",
         "knn_regressor",
         "logistic_classifier",
