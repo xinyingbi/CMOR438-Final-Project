@@ -161,9 +161,7 @@ class NearestNeighborsClassifier(ClassifierMixin, _NeighborSearch):
             features, targets, numeric_targets=False
         )
         self._store(matrix)
-        self.classes_, self.train_class_index_ = np.unique(
-            labels, return_inverse=True
-        )
+        self.classes_, self.train_class_index_ = np.unique(labels, return_inverse=True)
         return self
 
     def predict_proba(self, features: ArrayLike) -> NDArray[np.float64]:

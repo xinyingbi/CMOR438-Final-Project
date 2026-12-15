@@ -31,6 +31,8 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         *,
         max_depth: int = 3,
         min_samples_leaf: int = 1,
+        max_features: int | None = None,
+        random_state: int | None = None,
     ) -> None:
         if max_depth < 1:
             raise ValueError("max_depth must be at least 1")
@@ -38,6 +40,8 @@ class RegressionTree(RegressorMixin, BaseEstimator):
             raise ValueError("min_samples_leaf must be at least 1")
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
+        self.max_features: int | None = (None,)
+        self.random_state: int | None = (None,)
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
         """Build the regression tree from training data.
@@ -70,6 +74,11 @@ class RegressionTree(RegressorMixin, BaseEstimator):
             raise ValueError("features and targets must be finite")
 
         self.n_features_in_ = features.shape[1]
+        if self.max_features is not None and not (
+            1 <= self.max_features <= features.shape[1]
+        ):
+            raise ValueError("max_features must be between 1 and the feature count")
+        self._rng = np.random.default_rng(self.random_state)
         self.tree_ = self._build_tree(features, targets, 0)
         return self
 
@@ -115,7 +124,15 @@ class RegressionTree(RegressorMixin, BaseEstimator):
         """Return the best (feature, threshold), or None."""
         best_error = self._sum_squared_error(targets)
         best_split = None
-        for feature_index in range(features.shape[1]):
+        n_features = features.shape[1]
+        if self.max_features is None:
+            columns = range(n_features)
+        else:
+            columns = self._rng.choice(
+                n_features, size=self.max_features, replace=False
+            ).tolist()
+
+        for feature_index in columns:
             values = features[:, feature_index]
             unique_values = np.unique(values)
             thresholds = (unique_values[:-1] + unique_values[1:]) / 2
@@ -180,6 +197,8 @@ class ClassificationTree(ClassifierMixin, BaseEstimator):
         *,
         max_depth: int = 3,
         min_samples_leaf: int = 1,
+        max_features: int | None = None,
+        random_state: int | None = None,
     ) -> None:
         if max_depth < 1:
             raise ValueError("max_depth must be at least 1")
@@ -187,6 +206,8 @@ class ClassificationTree(ClassifierMixin, BaseEstimator):
             raise ValueError("min_samples_leaf must be at least 1")
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
+        self.max_features = max_features
+        self.random_state = random_state
 
     def _gini(self, targets):
         """calculates gini score"""
@@ -200,7 +221,15 @@ class ClassificationTree(ClassifierMixin, BaseEstimator):
         """Return the best (feature, threshold), or None."""
         best_error = len(targets) * self._gini(targets)
         best_split = None
-        for feature_index in range(features.shape[1]):
+        n_features = features.shape[1]
+        if self.max_features is None:
+            columns = range(n_features)
+        else:
+            columns = self._rng.choice(
+                n_features, size=self.max_features, replace=False
+            ).tolist()
+
+        for feature_index in columns:
             values = features[:, feature_index]
             unique_values = np.unique(values)
             thresholds = (unique_values[:-1] + unique_values[1:]) / 2
@@ -264,6 +293,11 @@ class ClassificationTree(ClassifierMixin, BaseEstimator):
 
         self.classes_ = np.unique(targets)
         self.n_features_in_ = features.shape[1]
+        if self.max_features is not None and not (
+            1 <= self.max_features <= features.shape[1]
+        ):
+            raise ValueError("max_features must be between 1 and the feature count")
+        self._rng = np.random.default_rng(self.random_state)
         self.tree_ = self._build_tree(features, targets, 0)
         return self
 

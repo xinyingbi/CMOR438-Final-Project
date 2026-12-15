@@ -48,9 +48,7 @@ def test_regression_backprop_gradient_check():
     rng = np.random.default_rng(0)
     features = rng.normal(size=(8, 3))
     targets = rng.normal(size=(8, 1))
-    model = NeuralNetworkRegressor(
-        hidden_layer_sizes=(5, 4), activation="tanh", l2=0.1
-    )
+    model = NeuralNetworkRegressor(hidden_layer_sizes=(5, 4), activation="tanh", l2=0.1)
     assert_backprop_matches_numeric(model, features, targets)
 
 
@@ -58,9 +56,7 @@ def test_classification_backprop_gradient_check():
     rng = np.random.default_rng(1)
     features = rng.normal(size=(9, 3))
     targets = np.eye(3)[rng.integers(0, 3, size=9)]
-    model = NeuralNetworkClassifier(
-        hidden_layer_sizes=(6,), activation="tanh", l2=0.05
-    )
+    model = NeuralNetworkClassifier(hidden_layer_sizes=(6,), activation="tanh", l2=0.05)
     assert_backprop_matches_numeric(model, features, targets)
 
 

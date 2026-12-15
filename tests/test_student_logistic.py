@@ -59,9 +59,7 @@ def test_gradients_match_finite_differences():
     weights = rng.normal(size=(3, 3))
     intercepts = rng.normal(size=3)
     alpha = 0.3
-    _, grad_w, grad_b = loss_and_gradients(
-        weights, intercepts, features, onehot, alpha
-    )
+    _, grad_w, grad_b = loss_and_gradients(weights, intercepts, features, onehot, alpha)
     eps = 1e-6
     for i in range(3):
         for j in range(3):

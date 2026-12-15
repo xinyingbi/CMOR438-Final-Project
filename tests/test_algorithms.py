@@ -63,6 +63,8 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "logistic_classifier",
         "neural_network_classifier",
         "neural_network_regressor",
+        "random_forest_classifier",
+        "random_forest_regressor",
         "regression_tree",
     )
     estimator = create_student_algorithm("batch_linear_regression", learning_rate=0.05)
