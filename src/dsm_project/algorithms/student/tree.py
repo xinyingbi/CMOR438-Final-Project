@@ -40,8 +40,8 @@ class RegressionTree(RegressorMixin, BaseEstimator):
             raise ValueError("min_samples_leaf must be at least 1")
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
-        self.max_features: int | None = (None,)
-        self.random_state: int | None = (None,)
+        self.max_features = max_features
+        self.random_state = random_state
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
         """Build the regression tree from training data.

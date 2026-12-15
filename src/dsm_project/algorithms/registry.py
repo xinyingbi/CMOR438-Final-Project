@@ -6,6 +6,10 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.forest import (
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from dsm_project.algorithms.student.logistic import LogisticClassifier
 from dsm_project.algorithms.student.neighbors import (
     NearestNeighborsClassifier,
@@ -31,6 +35,8 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "knn_regressor": NearestNeighborsRegressor,
     "neural_network_classifier": NeuralNetworkClassifier,
     "neural_network_regressor": NeuralNetworkRegressor,
+    "random_forest_classifier": RandomForestClassifier,
+    "random_forest_regressor": RandomForestRegressor,
 }
 
 
