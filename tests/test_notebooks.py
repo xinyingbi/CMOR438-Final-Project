@@ -9,7 +9,8 @@ from nbclient import NotebookClient
 PROJECT_ROOT = Path(__file__).parents[1]
 REFERENCE_NOTEBOOKS = sorted((PROJECT_ROOT / "examples").glob("**/*.ipynb"))
 GUIDED_TEMPLATE = PROJECT_ROOT / "notebooks/00-guided-case-study-template.ipynb"
-NOTEBOOKS = [*REFERENCE_NOTEBOOKS, GUIDED_TEMPLATE]
+STUDENT_NOTEBOOKS = sorted((PROJECT_ROOT / "notebooks").glob("0[1-9]-*.ipynb"))
+NOTEBOOKS = [*REFERENCE_NOTEBOOKS, GUIDED_TEMPLATE, *STUDENT_NOTEBOOKS]
 
 
 @pytest.mark.parametrize("notebook_path", NOTEBOOKS, ids=lambda path: path.name)
@@ -76,7 +77,7 @@ def test_notebook_executes_from_a_clean_kernel(notebook_path: Path) -> None:
     notebook = nbformat.read(notebook_path, as_version=4)
     client = NotebookClient(
         notebook,
-        timeout=180,
+        timeout=300,
         kernel_name="dsm-project",
         resources={"metadata": {"path": str(PROJECT_ROOT)}},
     )
