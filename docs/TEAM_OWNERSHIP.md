@@ -13,7 +13,7 @@ The team jointly owns dataset selection, data cleaning and validation, project s
 
 ## Individual vertical slices
 
-For each participant, record the user or scientific need, owned interfaces,
+For each participant, record the user or scientific need, interfaces,
 tests, documentation, operations, related issues and pull requests, and
 dependencies on teammates.
 - **`@GraceF32` — CDC Influenza Mortality Pipeline & Supervised Notebooks (`01`–`04`)**
@@ -23,7 +23,7 @@ dependencies on teammates.
 
 ### @GraceF32
 - **Need:** Implement and test the supervised learning algorithms listed below, and apply them to the CDC flu vaccination and mortality data (notebooks in progress).
-- **Owned interfaces:** `LogisticClassifier`, `NearestNeighborsClassifier`, `NearestNeighborsRegressor`, `NeuralNetworkClassifier`, and `NeuralNetworkRegressor` in `src/dsm_project/algorithms/student/`, registered as `logistic_classifier`, `knn_classifier`, `knn_regressor`, `neural_network_classifier`, and `neural_network_regressor`. Linear regression uses the template's `BatchLinearRegressor` exemplar.
+- **interfaces:** `LogisticClassifier`, `NearestNeighborsClassifier`, `NearestNeighborsRegressor`, `NeuralNetworkClassifier`, and `NeuralNetworkRegressor` in `src/dsm_project/algorithms/student/`, registered as `logistic_classifier`, `knn_classifier`, `knn_regressor`, `neural_network_classifier`, and `neural_network_regressor`. Linear regression uses the template's `BatchLinearRegressor` exemplar.
 - **owned files:** (src/dsm_project/cleaning.py, scripts/clean_data.py, configs/flu_deaths.toml, docs/DATASET_CARD.md, and notebooks/01–04)
 - **Tests:** `tests/test_student_logistic.py`, `tests/test_student_neighbors.py`, `tests/test_student_neural_network.py`, and `tests/test_student_registry.py`.
 - **Documentation:** Case-study notebooks in `notebooks/` (in progress).
@@ -58,7 +58,7 @@ The resulting contract is that notebooks import student-authored algorithms from
 
 ## Maintenance responsibility
 
-<<<<<<< HEAD
+
 State who investigates defects in each component through final review.
 - **`@GraceF32`:** Maintains the CDC weekly influenza mortality cleaning script, schema configuration (`configs/flu_deaths.toml`), dataset card (`docs/DATASET_CARD.md`), and supervised case-study notebooks (`01`–`04`).
 =======
@@ -66,3 +66,10 @@ Each participant is responsible for investigating and resolving defects in their
 
 Shared components, including data preprocessing, configuration, documentation, and continuous integration infrastructure, are maintained collaboratively. Integration failures are communicated to the relevant component owner and resolved before final submission.
 >>>>>>> 8bf764730b8b3578c3827c92864df3b68eae7816
+=======
+State who investigates defects in each component through final review.
+- **`@GraceF32`:** Maintains the CDC weekly influenza mortality cleaning script, schema configuration (`configs/flu_deaths.toml`), dataset card (`docs/DATASET_CARD.md`), and supervised case-study notebooks (`01`–`04`).
+Each participant is responsible for investigating and resolving defects in their owned algorithm implementations, tests, and notebooks through final review.
+
+Shared components, including data preprocessing, configuration, documentation, and continuous integration infrastructure, are maintained collaboratively. Integration failures are communicated to the relevant component owner and resolved before final submission.
+>>>>>>> 5df32b3de0eba1855315c2cd1e4253ad8f259ea4
